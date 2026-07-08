@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東京旅行 のりかえナビ|2026.7.9–7.12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b2a41;        /* 案内サインの紺 */
+  --paper:#f7f8f6;      /* 駅構内の白 */
+  --card:#ffffff;
+  --line-midosuji:#e5171f;
+  --line-shinkansen:#0a5aa8;
+  --line-yamanote:#7fb92a;
+  --line-sobu:#f2b705;
+  --line-yurikamome:#2a9db5;
+  --line-keio:#d5006d;
+  --line-gondola:#e07b39;
+  --line-walk:#9aa5b1;
+  --line-marunouchi:#f0492e;
+  --d1:#2f9bd6; --d2:#e3350d; --d3:#7a5cc7; --d4:#f2789f;
+  --warn:#c0392b;
+  --exit-y:#ffd400;     /* 出口サインの黄 */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(47,155,214,.07), transparent 40%),
+    radial-gradient(circle at 88% 90%, rgba(242,120,159,.08), transparent 40%),
+    var(--paper);
+  color:var(--ink);
+  line-height:1.75;
+  padding-bottom:80px;
+}
+.wrap{max-width:780px;margin:0 auto;padding:0 18px}
+h1,h2,h3,.dispfont{font-family:'Zen Maru Gothic',sans-serif}
+
+/* ── きっぷ風ヒーロー ── */
+.ticket{
+  margin:28px 0 10px;
+  background:linear-gradient(135deg,#fdfdfc 60%,#eef4f8);
+  border:2px solid var(--ink);
+  border-radius:14px;
+  padding:22px 24px 18px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 6px 0 rgba(27,42,65,.12);
+}
+.ticket::before,.ticket::after{
+  content:"";position:absolute;width:26px;height:26px;background:var(--paper);
+  border:2px solid var(--ink);border-radius:50%;top:50%;transform:translateY(-50%);
+}
+.ticket::before{left:-15px}
+.ticket::after{right:-15px}
+.ticket .eyebrow{font-size:.72rem;letter-spacing:.28em;color:#5b6b80;font-weight:700}
+.ticket h1{font-size:clamp(1.5rem,5.6vw,2.2rem);font-weight:900;letter-spacing:.04em;margin:2px 0 6px}
+.ticket h1 .accent{color:var(--line-shinkansen)}
+.route-line-hero{display:flex;align-items:center;gap:10px;font-weight:700;font-size:clamp(.9rem,3.4vw,1.05rem);flex-wrap:wrap}
+.route-line-hero .st{background:var(--ink);color:#fff;border-radius:8px;padding:2px 12px;font-family:'Zen Maru Gothic'}
+.route-line-hero .arrow{color:var(--line-shinkansen);letter-spacing:-2px;font-weight:900}
+.ticket .meta{margin-top:10px;font-size:.82rem;color:#5b6b80;border-top:1.5px dashed #b9c4d0;padding-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+
+/* ── 進行度 ── */
+.progress{
+  position:sticky;top:0;z-index:50;
+  background:rgba(247,248,246,.92);backdrop-filter:blur(6px);
+  border-bottom:1.5px solid #dde3ea;
+  padding:8px 0;margin-bottom:6px;
+}
+.progress .wrap{display:flex;align-items:center;gap:12px}
+.pbar{flex:1;height:10px;background:#e4e9ef;border-radius:999px;overflow:hidden}
+.pbar>div{height:100%;width:0%;border-radius:999px;
+  background:repeating-linear-gradient(45deg,var(--line-yamanote) 0 10px,#8fce3d 10px 20px);
+  transition:width .4s ease}
+.pnum{font-size:.78rem;font-weight:700;white-space:nowrap;font-family:'Zen Maru Gothic'}
+
+/* ── 日次ナビ ── */
+.daynav{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.daynav a{
+  text-decoration:none;font-family:'Zen Maru Gothic';font-weight:700;font-size:.85rem;
+  color:#fff;border-radius:999px;padding:5px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15);
+  transition:transform .12s;
+}
+.daynav a:hover{transform:translateY(-2px)}
+.daynav a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.d1{background:var(--d1)} .d2{background:var(--d2)} .d3{background:var(--d3)} .d4{background:var(--d4)}
+
+/* ── 訂正カード ── */
+.notice{
+  background:#fff;border:2.5px solid var(--warn);border-radius:14px;
+  padding:18px 20px;margin:18px 0;position:relative;
+}
+.notice .stamp{
+  position:absolute;top:-14px;right:14px;background:var(--warn);color:#fff;
+  font-family:'Zen Maru Gothic';font-weight:900;font-size:.8rem;
+  padding:4px 14px;border-radius:999px;transform:rotate(3deg);
+  box-shadow:0 3px 0 rgba(0,0,0,.15);
+}
+.notice h2{color:var(--warn);font-size:1.1rem;margin-bottom:8px}
+.notice ol{padding-left:1.4em}
+.notice li{margin-bottom:10px;font-size:.92rem}
+.notice li::marker{font-weight:900;color:var(--warn)}
+.notice b{background:linear-gradient(transparent 62%,#ffd9d4 62%)}
+
+/* ── やることカード(IC指定) ── */
+.mustdo{
+  background:#fff8e6;border:2.5px solid #d98f00;border-radius:14px;
+  padding:18px 20px;margin:18px 0;position:relative;
+}
+.mustdo .stamp{
+  position:absolute;top:-14px;right:14px;background:#d98f00;color:#fff;
+  font-family:'Zen Maru Gothic';font-weight:900;font-size:.8rem;
+  padding:4px 14px;border-radius:999px;transform:rotate(-2deg);
+  box-shadow:0 3px 0 rgba(0,0,0,.15);
+}
+.mustdo h2{color:#a66b00;font-size:1.08rem;margin-bottom:8px}
+.mustdo ol{padding-left:1.4em;font-size:.92rem}
+.mustdo li{margin-bottom:8px}
+.mustdo li::marker{font-weight:900;color:#d98f00}
+.mustdo b{background:linear-gradient(transparent 62%,#ffe3a3 62%)}
+.mustdo .foot{font-size:.8rem;color:#8a6200;margin-top:8px}
+
+/* ── ICOCAカード ── */
+.icoca{
+  background:linear-gradient(120deg,#eaf6fb,#f2fbf4);
+  border:2px solid var(--line-yurikamome);border-radius:14px;
+  padding:16px 20px;margin:16px 0;font-size:.9rem;
+}
+.icoca h2{font-size:1rem;color:#136a7d;margin-bottom:6px}
+.icoca li{margin-left:1.3em;margin-bottom:5px}
+
+/* ── EX予約カード(スマホ画面風) ── */
+.secttl{font-size:1.1rem;margin:28px 0 10px}
+.exgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.exgrid{grid-template-columns:1fr 1fr}}
+.excard{
+  background:linear-gradient(160deg,#28347f,#141c58);color:#fff;
+  border-radius:14px;padding:16px 18px;box-shadow:0 6px 0 rgba(27,42,65,.2);
+}
+.excard .exhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'Zen Maru Gothic';font-weight:900;flex-wrap:wrap}
+.excard .exday{background:var(--exit-y);color:#111;border-radius:6px;padding:1px 10px;font-size:.8rem;white-space:nowrap}
+.excard .exno{font-size:1.05rem;letter-spacing:.05em}
+.extime{display:flex;align-items:center;gap:16px;margin:10px 0 4px}
+.extime b{font-size:1.75rem;font-family:'Zen Maru Gothic';line-height:1.15}
+.extime small{display:block;font-size:.72rem;opacity:.85}
+.exarrow{color:#7fd0ff;font-weight:900;font-size:1.2rem}
+.exseat{background:rgba(255,255,255,.14);border-radius:8px;padding:4px 10px;font-size:.84rem;margin:8px 0 2px;font-weight:700}
+.exmeta{font-size:.7rem;opacity:.75}
+.exfun{font-size:.78rem;background:rgba(255,212,0,.14);border:1.5px dashed var(--exit-y);color:#ffe58a;border-radius:8px;padding:5px 9px;margin-top:9px;line-height:1.6}
+.excard svg{width:100%;height:auto;margin-top:8px;display:block}
+
+/* ── 攻略メモ ── */
+.strategy{
+  background:#fff;border:2px solid var(--ink);border-radius:14px;
+  padding:16px 18px;margin:14px 0;
+}
+.strategy h4{font-family:'Zen Maru Gothic';font-size:.98rem;margin-bottom:8px}
+.strategy ul{padding-left:1.3em;font-size:.88rem}
+.strategy li{margin-bottom:7px}
+.strategy b{background:linear-gradient(transparent 62%,#ffe9a8 62%)}
+
+/* ── 地図カード ── */
+.mapcard{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px 14px 6px;margin:14px 0}
+.mapcard svg{width:100%;height:auto;display:block}
+.mapcard .cap{font-size:.75rem;color:#5b6b80;text-align:center;padding:4px 0 8px}
+
+/* ── プチ情報 ── */
+.tips{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+@media(min-width:600px){.tips{grid-template-columns:1fr 1fr}}
+.tip{
+  background:#fff;border:1.5px solid #d7dee6;border-left:6px solid var(--line-yurikamome);
+  border-radius:10px;padding:10px 14px;font-size:.85rem;
+}
+.tip .t{font-family:'Zen Maru Gothic';font-weight:900;display:block;margin-bottom:2px}
+.tip b{background:linear-gradient(transparent 62%,#cdeffa 62%)}
+
+/* ── Dayセクション ── */
+section.day{margin:34px 0 10px}
+.dayhead{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.daybadge{
+  min-width:60px;text-align:center;color:#fff;font-family:'Zen Maru Gothic';
+  font-weight:900;border-radius:12px;padding:6px 4px;line-height:1.2;
+  box-shadow:0 3px 0 rgba(0,0,0,.15);
+}
+.daybadge small{display:block;font-size:.66rem;font-weight:700}
+.dayhead h2{font-size:clamp(1.1rem,4.2vw,1.4rem)}
+.dayhead .sub{font-size:.8rem;color:#5b6b80}
+h3.leg{
+  font-size:.95rem;margin:16px 0 10px;display:flex;align-items:center;gap:8px;
+}
+h3.leg::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--legcolor,var(--ink))}
+
+/* ── 路線図(シグネチャー) ── */
+.rail{list-style:none;padding-left:4px}
+.rail li{
+  position:relative;padding:0 0 22px 44px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.rail li:last-child{padding-bottom:4px}
+/* 線 */
+.rail li::before{
+  content:"";position:absolute;left:13px;top:14px;bottom:-8px;width:8px;
+  background:var(--lc,#888);border-radius:4px;
+}
+.rail li:last-child::before{display:none}
+.rail li.walkseg::before{
+  background:repeating-linear-gradient(to bottom,var(--line-walk) 0 8px,transparent 8px 16px);
+}
+/* 駅マーク */
+.rail li::after{
+  content:"";position:absolute;left:4px;top:2px;width:26px;height:26px;
+  border-radius:50%;background:#fff;border:5px solid var(--ink);
+  transition:background .2s;
+}
+.rail li.done::after{background:var(--line-yamanote);content:""}
+.rail li.done .stname{opacity:.55}
+.rail li.done .stname::after{content:" ✔ クリア!";color:#4e8c17;font-size:.75rem;font-weight:900;opacity:1}
+.stname{font-family:'Zen Maru Gothic';font-weight:900;font-size:1.02rem;display:block}
+.sttime{font-size:.74rem;color:#5b6b80;font-weight:700;margin-left:6px}
+.stbody{font-size:.88rem;margin-top:2px}
+.stbody b{background:linear-gradient(transparent 62%,#fff3b0 62%)}
+
+/* 路線バッジ・出口サイン・注意タグ */
+.pill{
+  display:inline-block;color:#fff;font-family:'Zen Maru Gothic';font-weight:700;
+  font-size:.74rem;border-radius:999px;padding:1px 10px;margin:0 2px;vertical-align:1px;
+}
+.exit{
+  display:inline-block;background:var(--exit-y);color:#111;font-weight:900;
+  font-size:.76rem;border-radius:4px;padding:1px 8px;margin:0 2px;
+  border:1.5px solid #111;font-family:'Zen Maru Gothic';vertical-align:1px;
+}
+.exit::before{content:"🚪 "}
+.caution{
+  display:inline-block;background:var(--warn);color:#fff;font-weight:900;
+  font-size:.72rem;border-radius:4px;padding:1px 8px;margin-right:4px;
+  font-family:'Zen Maru Gothic';
+}
+.fun{font-size:.8rem;color:#4a7a2a;background:#f0f8e8;border-radius:8px;padding:4px 10px;display:inline-block;margin-top:6px}
+.fun::before{content:"🍡 ";}
+
+/* ── アナウンス風フッターカード ── */
+.announce{
+  background:var(--ink);color:#f4f7fb;border-radius:14px;padding:20px 22px;margin:30px 0;
+}
+.announce h2{color:var(--exit-y);font-size:1.05rem;margin-bottom:8px}
+.announce h2::before{content:"📢 "}
+.announce ol{padding-left:1.4em;font-size:.9rem}
+.announce li{margin-bottom:8px}
+.announce b{color:#ffe58a}
+footer{max-width:780px;margin:0 auto;padding:0 18px;text-align:center;font-size:.75rem;color:#7c8898}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+@media print{
+  .progress,.daynav{display:none}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="ticket">
+    <div class="eyebrow">TOKYO TRIP GUIDE|きっぷ番号 No.20260709</div>
+    <h1>東京旅行 <span class="accent">のりかえナビ</span></h1>
+    <div class="route-line-hero">
+      <span class="st">中百舌鳥</span><span class="arrow">▶▶▶</span>
+      <span class="st">東 京</span>
+      <span style="font-size:.8rem;color:#5b6b80">(行き:のぞみ238号/帰り:のぞみ199号)</span>
+    </div>
+    <div class="meta">
+      <span>📅 2026.7.9(木) → 7.12(日) 3泊4日</span>
+      <span>🏨 ドーミーイン秋葉原</span>
+      <span>🚄 帰りはグリーン車!</span>
+    </div>
+  </div>
+</div>
+
+<div class="progress">
+  <div class="wrap">
+    <span class="pnum">🚃 スタンプラリー</span>
+    <div class="pbar"><div id="pfill"></div></div>
+    <span class="pnum"><span id="pdone">0</span>/<span id="ptotal">0</span> 駅</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <nav class="daynav" aria-label="日程ナビ">
+    <a class="d1" href="#day1">Day1 ドラえもん展</a>
+    <a class="d2" href="#day2">Day2 ポケパーク</a>
+    <a class="d3" href="#day3">Day3 一人観光</a>
+    <a class="d4" href="#day4">Day4 ちいかわパーク</a>
+  </nav>
+  <p style="font-size:.8rem;color:#5b6b80">💡 各駅(⚪)をタップすると「クリア!」スタンプが押せます。旅の進み具合はいちばん上のバーでチェック。</p>
+
+  <div class="notice">
+    <div class="stamp">出発前に必読!</div>
+    <h2>予約内容と最新情報にあわせた重要訂正</h2>
+    <ol>
+      <li><b>帰りの新幹線は「東京駅を17:00に出発」</b>(のぞみ199号)。前の版の「池袋16:30発」では確実に乗り遅れます。池袋は<b>15:45までに出発</b>に変更しました。</li>
+      <li><b>行きの新幹線は新大阪7:39発</b>(のぞみ238号)。御堂筋線の中百舌鳥→新大阪は実際は<b>約40分</b>かかるため、朝は<b>6:20頃の電車</b>に乗ります(6:55発では間に合わない恐れ)。</li>
+      <li><b>ポケパークは7月から「12:00開園」に変更</b>(公式発表・営業12:00〜20:00)。朝イチで出発する必要はなくなりました。Day2の予定を組み直し済みです。</li>
+      <li><b>ちいかわパークの入場は「12:00〜12:20」の20分間だけ。</b>この枠を逃すと入場できません。Day4は余裕をもって秋葉原11:00発に変更しました。</li>
+      <li><b>ドラえもん展は「有明駅」で降りない!</b> 最寄りはゆりかもめ<b>「東京ビッグサイト駅」</b>。会場は東京ドリームパークの<b>7階「EX STUDIO7」</b>です(前の版の「2階」は誤り)。</li>
+      <li><b>秋葉原→池袋は山手線「内回り(上野方面)」が正解</b>(約20分)。帰りの池袋→東京は逆に「外回り」。ホテル最寄りはJR秋葉原駅<b>「電気街口」</b>です。</li>
+    </ol>
+  </div>
+
+  <div class="mustdo">
+    <div class="stamp">出発前にスマホで5分</div>
+    <h2>🎫 新幹線の「乗車用ICカードの指定」がまだです!</h2>
+    <p style="font-size:.88rem;margin-bottom:8px">予約画面に「<b>指定なし|ICカードを指定してください</b>」と出ている状態=今のままでは<b>新幹線の改札を通れません</b>。以下を行き・帰りの両方でやっておきましょう。</p>
+    <ol>
+      <li>スマートEX(アプリ or サイト)にログイン → 予約一覧から<b>お預かり番号2002(行き)</b>を開く</li>
+      <li>「<b>乗車用ICカードの指定</b>」ボタン → 1人目に自分のICOCA、2人目に同行者のICOCAの番号(カード裏面右下の<b>「JW」から始まる17桁</b>)をそれぞれ登録</li>
+      <li>同じことを<b>お預かり番号2003(帰り)</b>でも行う</li>
+      <li>当日は新幹線改札で<b>登録したICOCAをタッチするだけ</b>。改札から出てくる小さな紙「<b>EXご利用票</b>」は座席番号が書いてあるので必ず取る!</li>
+    </ol>
+    <p class="foot">⚠️ ICカード1枚で2人は通れません。<b>2人がそれぞれ自分のICカードを持つ</b>必要があります。もし2枚そろわない場合は、代わりに「きっぷ受取」に切り替え(受取機に予約のQRコードをかざすと紙のきっぷが出ます)。</p>
+  </div>
+
+  <h2 class="secttl">🚄 新幹線の予約内容(おとな2名)</h2>
+  <div class="exgrid">
+    <div class="excard">
+      <div class="exhead"><span class="exday">7/9(木) 行き</span><span class="exno">のぞみ238号</span></div>
+      <div class="extime">
+        <div><b>7:39</b><small>新大阪 発</small></div>
+        <div class="exarrow">▶▶</div>
+        <div><b>10:06</b><small>東京 着</small></div>
+      </div>
+      <div class="exseat">普通車指定席|13号車 18番 D・E席</div>
+      <div class="exmeta">お預かり番号 2002|¥28,640|スマートEX</div>
+      <svg viewBox="0 0 360 100" role="img" aria-label="行きの座席位置。2人掛け側のD席とE席">
+        <text x="14" y="16" font-size="11" fill="#9fb0e8">3人掛け側</text>
+        <text x="292" y="16" font-size="11" fill="#ffe58a">2人掛け側★</text>
+        <rect x="14" y="24" width="46" height="44" rx="8" fill="#3a4390"/><text x="37" y="52" font-size="16" fill="#c9d2f5" text-anchor="middle" font-weight="bold">A</text>
+        <rect x="66" y="24" width="46" height="44" rx="8" fill="#3a4390"/><text x="89" y="52" font-size="16" fill="#c9d2f5" text-anchor="middle" font-weight="bold">B</text>
+        <rect x="118" y="24" width="46" height="44" rx="8" fill="#3a4390"/><text x="141" y="52" font-size="16" fill="#c9d2f5" text-anchor="middle" font-weight="bold">C</text>
+        <text x="196" y="51" font-size="10" fill="#8fa0d8" text-anchor="middle">通路</text>
+        <rect x="228" y="24" width="46" height="44" rx="8" fill="#ffd400"/><text x="251" y="52" font-size="16" fill="#111" text-anchor="middle" font-weight="bold">D</text>
+        <rect x="280" y="24" width="46" height="44" rx="8" fill="#ffd400"/><text x="303" y="52" font-size="16" fill="#111" text-anchor="middle" font-weight="bold">E</text>
+        <rect x="338" y="24" width="5" height="44" rx="2" fill="#7fd0ff"/>
+        <text x="343" y="86" font-size="11" fill="#7fd0ff" text-anchor="end">← E席は窓側(富士山サイド)</text>
+      </svg>
+      <div class="exfun">🗻 <b>9:15前後、E席の窓(進行方向・左側)に富士山!</b> 新富士駅を通過するあたりが一番大きく見えます。晴れたらカメラの準備を。</div>
+    </div>
+    <div class="excard">
+      <div class="exhead"><span class="exday">7/12(日) 帰り</span><span class="exno">のぞみ199号</span></div>
+      <div class="extime">
+        <div><b>17:00</b><small>東京 発</small></div>
+        <div class="exarrow">▶▶</div>
+        <div><b>19:30</b><small>新大阪 着</small></div>
+      </div>
+      <div class="exseat">✨グリーン車|9号車 13番 C・D席</div>
+      <div class="exmeta">お預かり番号 2003|¥33,120|EX早特3[グリーン車用]</div>
+      <svg viewBox="0 0 360 100" role="img" aria-label="帰りの座席位置。グリーン車のC席とD席">
+        <text x="14" y="16" font-size="11" fill="#9fb0e8">2人掛け(A・B)</text>
+        <text x="255" y="16" font-size="11" fill="#ffe58a">2人掛け(C・D)★</text>
+        <rect x="14" y="24" width="56" height="44" rx="8" fill="#3a4390"/><text x="42" y="52" font-size="16" fill="#c9d2f5" text-anchor="middle" font-weight="bold">A</text>
+        <rect x="76" y="24" width="56" height="44" rx="8" fill="#3a4390"/><text x="104" y="52" font-size="16" fill="#c9d2f5" text-anchor="middle" font-weight="bold">B</text>
+        <text x="180" y="51" font-size="10" fill="#8fa0d8" text-anchor="middle">通路</text>
+        <rect x="228" y="24" width="46" height="44" rx="8" fill="#ffd400"/><text x="251" y="52" font-size="16" fill="#111" text-anchor="middle" font-weight="bold">C</text>
+        <rect x="280" y="24" width="46" height="44" rx="8" fill="#ffd400"/><text x="303" y="52" font-size="16" fill="#111" text-anchor="middle" font-weight="bold">D</text>
+        <rect x="338" y="24" width="5" height="44" rx="2" fill="#7fd0ff"/>
+        <text x="343" y="86" font-size="11" fill="#7fd0ff" text-anchor="end">← D席は窓側(富士山サイド)</text>
+      </svg>
+      <div class="exfun">✨ グリーン車は座席がふかふか・足のせ台つき。<b>座席背面のQRコードからスマホで飲み物やスジャータのアイスを注文</b>できます(モバイルオーダー)。🗻 富士山は<b>17:45頃、D席の窓(進行方向・右側)</b>。夕方の光でシルエットがきれい。</div>
+    </div>
+  </div>
+
+  <div class="icoca">
+    <h2>💳 ICOCA、東京でも無双です</h2>
+    <ul>
+      <li>JR・メトロ・ゆりかもめ・京王線、ぜんぶ<b>タッチでOK</b>。切符は買わなくて大丈夫(残高だけ注意。チャージは券売機で現金)。</li>
+      <li>新幹線も、上の「乗車用ICカードの指定」を済ませれば<b>ICOCAタッチで乗車OK</b>。東京駅の「新幹線のりかえ口」も同じICOCAタッチでそのまま在来線に乗り継げます。</li>
+      <li>ちいかわパークは<b>現金が使えない</b>(クレカ・交通系ICのみ)ので、ICOCAの残高は多めにチャージしておくと安心。</li>
+      <li>迷ったら Yahoo!乗換案内 か Googleマップ。駅では<b>人の流れより天井の案内標識</b>を信じるのが鉄則。</li>
+    </ul>
+  </div>
+
+  <h2 class="secttl">🗺 4日間の移動ぜんぶマップ</h2>
+  <div class="mapcard">
+    <svg viewBox="0 0 700 600" role="img" aria-label="都内の移動マップ。山手線の環状線を中心に、4日間の行き先を示した図">
+      <!-- 山手線ループ -->
+      <ellipse cx="320" cy="290" rx="190" ry="165" fill="none" stroke="var(--line-yamanote)" stroke-width="10"/>
+      <text x="565" y="243" font-size="19" fill="#5e8f1e" text-anchor="middle" font-weight="bold">山手線(環状線)</text>
+      <!-- 総武線 -->
+      <line x1="510" y1="290" x2="130" y2="290" stroke="var(--line-sobu)" stroke-width="8"/>
+      <text x="320" y="278" font-size="17" fill="#b38600" text-anchor="middle" font-weight="bold">総武線(黄色い電車)</text>
+      <!-- 丸ノ内線(時短ワザ) -->
+      <path d="M200,165 C300,225 390,305 465,395" fill="none" stroke="var(--line-marunouchi)" stroke-width="4" stroke-dasharray="9 6" opacity=".75"/>
+      <text x="285" y="345" font-size="15" fill="var(--line-marunouchi)" font-weight="bold">丸ノ内線(Day4時短ワザ)</text>
+      <!-- ゆりかもめ -->
+      <path d="M380,450 C470,485 550,498 618,505" fill="none" stroke="var(--line-yurikamome)" stroke-width="8"/>
+      <text x="472" y="522" font-size="17" fill="var(--line-yurikamome)" font-weight="bold">ゆりかもめ</text>
+      <!-- 京王線 -->
+      <line x1="130" y1="290" x2="75" y2="440" stroke="var(--line-keio)" stroke-width="8"/>
+      <text x="18" y="372" font-size="17" fill="var(--line-keio)" font-weight="bold">京王線</text>
+      <!-- ゴンドラ -->
+      <line x1="75" y1="440" x2="185" y2="492" stroke="var(--line-gondola)" stroke-width="6" stroke-dasharray="2 9" stroke-linecap="round"/>
+      <text x="96" y="490" font-size="15" fill="var(--line-gondola)" font-weight="bold">ゴンドラ</text>
+      <!-- 新幹線 -->
+      <line x1="465" y1="395" x2="662" y2="360" stroke="var(--line-shinkansen)" stroke-width="10"/>
+      <text x="590" y="338" font-size="17" fill="var(--line-shinkansen)" text-anchor="middle" font-weight="bold">🚄 新大阪⇄東京</text>
+      <!-- ちいかわ徒歩 -->
+      <line x1="200" y1="165" x2="160" y2="100" stroke="var(--line-walk)" stroke-width="5" stroke-dasharray="3 7" stroke-linecap="round"/>
+
+      <!-- 駅マーク -->
+      <g font-family="'Zen Maru Gothic',sans-serif">
+        <circle cx="510" cy="290" r="14" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <text x="536" y="284" font-size="22" fill="var(--ink)" font-weight="900">秋葉原</text>
+        <text x="536" y="308" font-size="16" fill="#5b6b80">🏨 ホテルはここ</text>
+
+        <circle cx="470" cy="190" r="12" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <text x="492" y="196" font-size="20" fill="var(--ink)" font-weight="900">上野</text>
+        <circle cx="561" cy="189" r="12" fill="var(--d3)"/><text x="561" y="195" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+
+        <circle cx="200" cy="165" r="12" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <text x="222" y="171" font-size="20" fill="var(--ink)" font-weight="900">池袋</text>
+
+        <circle cx="130" cy="290" r="12" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <text x="118" y="264" font-size="20" fill="var(--ink)" font-weight="900" text-anchor="end">新宿</text>
+
+        <circle cx="465" cy="395" r="12" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <text x="478" y="424" font-size="20" fill="var(--ink)" font-weight="900">東京</text>
+
+        <circle cx="380" cy="450" r="12" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <text x="368" y="482" font-size="20" fill="var(--ink)" font-weight="900" text-anchor="end">新橋</text>
+
+        <!-- Day1 ドラえもん展 -->
+        <circle cx="618" cy="505" r="12" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <circle cx="645" cy="472" r="13" fill="var(--d1)"/><text x="645" y="478" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+        <text x="640" y="545" font-size="18" fill="var(--ink)" font-weight="900" text-anchor="end">東京ビッグサイト駅</text>
+        <text x="640" y="567" font-size="15" fill="#5b6b80" text-anchor="end">ドラえもん展(7階)</text>
+
+        <!-- Day2 ポケパーク -->
+        <circle cx="75" cy="440" r="12" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+        <text x="30" y="426" font-size="15" fill="#5b6b80">京王よみうりランド駅</text>
+        <circle cx="185" cy="492" r="13" fill="var(--d2)"/><text x="185" y="498" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+        <text x="208" y="499" font-size="18" fill="var(--ink)" font-weight="900">ポケパーク カントー</text>
+        <text x="208" y="521" font-size="15" fill="#5b6b80">7月から12時開園!</text>
+
+        <!-- Day4 ちいかわ -->
+        <circle cx="160" cy="100" r="13" fill="var(--d4)"/><text x="160" y="106" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+        <text x="183" y="94" font-size="18" fill="var(--ink)" font-weight="900">ちいかわパーク</text>
+        <text x="183" y="116" font-size="15" fill="#5b6b80">サンシャインシティ(徒歩10分)</text>
+      </g>
+    </svg>
+    <div class="cap">ホテル(秋葉原)を基地に、毎日ちがう方向へ出撃するイメージ。数字は Day1〜4 の行き先です。</div>
+  </div>
+
+  <!-- ============ DAY 1 ============ -->
+  <section class="day" id="day1">
+    <div class="dayhead">
+      <div class="daybadge" style="background:var(--d1)">Day<br>1<small>7/9 木</small></div>
+      <div><h2>移動 → ドラえもん展 → 秋葉原</h2><div class="sub">100%ドラえもん&フレンズ in 東京(11:30開演)。朝は早いけど新幹線でひと眠りOK。</div></div>
+    </div>
+
+    <h3 class="leg" style="--legcolor:var(--line-midosuji)">🚄 行き:中百舌鳥 → 東京ドリームパーク</h3>
+    <ul class="rail">
+      <li style="--lc:var(--line-midosuji)">
+        <span class="stname">中百舌鳥駅<span class="sttime">6:20頃発(遅くとも6:35)</span></span>
+        <div class="stbody"><span class="pill" style="background:var(--line-midosuji)">御堂筋線</span>始発駅なので<b>確実に座れます</b>。「新大阪・千里中央方面」行きへ。新大阪までは<b>約40分</b>かかります(前の版の25分は誤り!)。<div class="fun">車内40分はたっぷり二度寝タイム。乗り過ごしても新大阪はまだ先なので安心</div></div>
+      </li>
+      <li style="--lc:var(--line-shinkansen)">
+        <span class="stname">新大阪駅<span class="sttime">7:00頃着 → のぞみ238号 7:39発</span></span>
+        <div class="stbody">改札を出たら<b>「JR線・新幹線」の案内表示</b>だけを追って進む(徒歩7〜10分)。「新幹線のりかえ口」で<b>登録したICOCAをタッチ</b>→出てくる<b>「EXご利用票」を取って</b>ホームへ。<span class="pill" style="background:var(--line-shinkansen)">のぞみ238号 東京行</span><b>13号車18番D・E席</b>。ホームの床の「13」の乗車位置で待つと目の前にドアが来ます。<div class="fun">発車までの余裕は約30分。駅弁や朝ごはんはこの間に。富士山は9:15頃・E席の窓!</div></div>
+      </li>
+      <li style="--lc:var(--line-yamanote)">
+        <span class="stname">東京駅<span class="sttime">10:06着</span></span>
+        <div class="stbody">のぞみは14〜19番線着。階段を下りて<b>「新幹線のりかえ口(在来線)」</b>をICOCAタッチで出る → 緑の案内に従い<span class="pill" style="background:var(--line-yamanote)">山手線 外回り</span><b>(有楽町・品川方面)</b>へ。新橋まで2駅・約4分。<br><span class="caution">注意</span>京浜東北線の「快速」は新橋に停まりません。山手線が確実。</div>
+      </li>
+      <li style="--lc:var(--line-yurikamome)">
+        <span class="stname">新橋駅<span class="sttime">JR→ゆりかもめ</span></span>
+        <div class="stbody">JRは<span class="exit">汐留口</span>から出る(「ゆりかもめ」の表示あり)。出て正面すぐ、徒歩2〜3分。ICOCAでタッチ入場。<span class="pill" style="background:var(--line-yurikamome)">ゆりかもめ</span>は<b>全列車が豊洲行き</b>なのでどれでもOK。<div class="fun">先頭車両のいちばん前は運転席なしの展望席。空いていたら特等席!</div></div>
+      </li>
+      <li class="walkseg">
+        <span class="stname">東京ビッグサイト駅<span class="sttime">★有明駅で降りない!</span></span>
+        <div class="stbody">新橋から約22分、<b>有明駅の1つ先</b>で下車。改札を出たら<b>左へ</b>進み<span class="exit">1A出口</span>から地上へ → 遊歩道を<b>約300mまっすぐ</b>。正面に会場の建物(徒歩3〜5分)。11:00前には着ける計算です。<div class="fun">道中に等身大ドラえもんがずらり。並んでる方向=正解の方向です</div></div>
+      </li>
+      <li>
+        <span class="stname">東京ドリームパーク 🎉<span class="sttime">11:30 開演</span></span>
+        <div class="stbody">会場は<b>7階「EX STUDIO7」</b>。エレベーター/エスカレーターで7階へ上がり、チケットQRをスマホに表示して入場!(一般チケット・大人2枚)</div>
+      </li>
+    </ul>
+
+    <h3 class="leg" style="--legcolor:var(--line-yamanote)">🏨 帰り:会場 → 秋葉原(ホテル)</h3>
+    <ul class="rail">
+      <li style="--lc:var(--line-yurikamome)">
+        <span class="stname">東京ビッグサイト駅<span class="sttime">15:20頃</span></span>
+        <div class="stbody"><span class="pill" style="background:var(--line-yurikamome)">ゆりかもめ 新橋行</span>で来た道を戻る(約22分)。</div>
+      </li>
+      <li style="--lc:var(--line-yamanote)">
+        <span class="stname">新橋駅</span>
+        <div class="stbody">ゆりかもめを出て、JR<span class="exit">汐留口</span>から入場 → <span class="pill" style="background:var(--line-yamanote)">山手線 内回り</span><b>(東京・上野方面)</b>で秋葉原まで4駅・約8分。</div>
+      </li>
+      <li class="walkseg">
+        <span class="stname">秋葉原駅</span>
+        <div class="stbody"><span class="exit">電気街口</span>から出て中央通り方面へ、<b>北(上野方向)に徒歩約5分</b>でドーミーイン秋葉原。末広町駅の交差点近くです。チェックインは15:00〜。<div class="fun">晩ごはん:「肉の万世」「神田まつや」は電気街口側、「利久」は駅ビル側です</div></div>
+      </li>
+      <li><span class="stname">ホテル着 ♨</span><div class="stbody">最上階「すえひろの湯」で初日の疲れをリセット。夜鳴きそば(無料)もお忘れなく。<br>📱 寝る前に<b>ポケパークの公式アプリのDL・ログイン・同行者とのグループ設定</b>を済ませておくと明日がスムーズ!</div></li>
+    </ul>
+  </section>
+
+  <!-- ============ DAY 2 ============ -->
+  <section class="day" id="day2">
+    <div class="dayhead">
+      <div class="daybadge" style="background:var(--d2)">Day<br>2<small>7/10 金</small></div>
+      <div><h2>ポケパークカントー(よみうりランド)</h2><div class="sub">7月から12:00開園に変更!朝はゆっくり、その代わり夜20:00までたっぷり遊べる日。</div></div>
+    </div>
+
+    <h3 class="leg" style="--legcolor:var(--line-sobu)">🚡 行き:秋葉原 → ポケパーク</h3>
+    <ul class="rail">
+      <li style="--lc:var(--line-sobu)">
+        <span class="stname">秋葉原駅<span class="sttime">10:00頃発</span></span>
+        <div class="stbody">朝はゆっくり朝食&入園前に<b>早めの昼ごはん(または駅で調達)</b>がおすすめ。<span class="exit">電気街口</span>から入場し、<b>いちばん上の階</b>の総武線ホームへ。<span class="pill" style="background:var(--line-sobu);color:#333">中央・総武線各駅停車</span>の黄色い電車、<b>「中野・三鷹方面」(6番線)</b>へ。<b>新宿まで乗り換えなし直通・約18分</b>。</div>
+      </li>
+      <li style="--lc:var(--line-keio)">
+        <span class="stname">新宿駅<span class="sttime">本日の山場!</span></span>
+        <div class="stbody">世界一の巨大迷宮ですが合言葉はひとつ:<b>「京王線」のピンクの案内表示だけ追う</b>。階段を下り<b>「中央西口」方面</b>へ → JR改札をICOCAで出ると目の前が<b>京王線改札</b>。乗り換え10分で十分。</div>
+      </li>
+      <li style="--lc:var(--line-keio)">
+        <span class="stname">京王線 乗車<span class="sttime">10:35頃発</span></span>
+        <div class="stbody"><span class="pill" style="background:var(--line-keio)">橋本行き 快速・区間急行</span>なら<b>乗り換えなし</b>で京王よみうりランド駅に停車。<b>特急橋本行き</b>の場合は<b>調布駅で各駅停車に乗り換え</b>(基本は同じホームの向かい側)。発車標で「京王よみうりランド」停車を確認。所要25〜30分。</div>
+      </li>
+      <li style="--lc:var(--line-gondola)">
+        <span class="stname">京王よみうりランド駅<span class="sttime">11:05頃</span></span>
+        <div class="stbody">改札は1つ。出て<b>階段を上がる</b>と<span class="pill" style="background:var(--line-gondola)">ゴンドラ スカイシャトル</span>乗り場(片道300円/往復500円・約5〜10分)。<b>往復券がおすすめ</b>。行列や雨のときは駅前の小田急バス「読01系統」→「よみうりランド」下車でも。<div class="fun">ゴンドラからの多摩丘陵の眺めは、もう冒険のオープニング</div></div>
+      </li>
+      <li class="walkseg">
+        <span class="stname">よみうりランド入園<span class="sttime">11:30頃</span></span>
+        <div class="stbody"><span class="caution">注意</span>園内は<b>ポケパークへの案内表示が少なめ</b>。正面入園口から入ったら<b>階段を下りる方向</b>へ。入園したら<b>公式アプリを起動してログイン状態で待機</b>。チケットQRもスマホに準備!</div>
+      </li>
+      <li><span class="stname">ポケパークカントー 🎉<span class="sttime">12:00 開園</span></span><div class="stbody"><b>12:00になった瞬間、アプリで整理券エントリー!</b>(下の攻略メモ参照)。閉園は20:00。帰りは逆ルート(ゴンドラ→京王線新宿行き→新宿でJR総武線「千葉方面」→秋葉原、21時頃ホテル着)。</div></li>
+    </ul>
+
+    <div class="strategy">
+      <h4>⚡ ポケパークカントー攻略メモ(2026年7月版)</h4>
+      <ul>
+        <li><b>営業は12:00〜20:00</b>(7月からの新時間)。当日の営業時間は<b>公式サイト・アプリで前日に最終確認</b>を。</li>
+        <li>公式アプリは<b>前日までにDL・アカウント作成・2人のグループ設定</b>まで完了させておく(当日ゲート前でやると出遅れます)。</li>
+        <li><b>12:00ちょうどに整理券エントリー</b>が勝負。特に<b>ショップ(トレーナーズマーケット)の整理券は開始10分足らずで埋まる日も</b>。入園ゲートを通ったらまず整理券、遊ぶのはそれから。</li>
+        <li>回る順番は<b>「ポケモンフォレスト」→「セッジタウン」</b>が基本。フォレストのメイン体験と写真スポットを前半(明るい時間)に。</li>
+        <li>園内レストランは開園直後〜13時台が大混雑。<b>昼は入園前に済ませる</b>か、14:00以降にずらすのが鉄則。</li>
+        <li>夕方以降は行列が短くなるアトラクションも。<b>午後の粘りがおいしい時間帯</b>です。</li>
+        <li>帰りの<b>ゴンドラは閉園間際に大行列</b>。19:00〜19:30には切り上げるか、行列がすごければ小田急バス「読01」で駅へ。</li>
+        <li>園内は<b>屋外中心</b>。7月は帽子・飲み物・ハンディファン・タオル必携。こまめに屋内施設で休憩を。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ DAY 3 ============ -->
+  <section class="day" id="day3">
+    <div class="dayhead">
+      <div class="daybadge" style="background:var(--d3)">Day<br>3<small>7/11 土</small></div>
+      <div><h2>一人観光日(自由行動)</h2><div class="sub">気分で選べる3コース。全部ホテルから片道30分以内。</div></div>
+    </div>
+
+    <h3 class="leg" style="--legcolor:var(--line-walk)">👟 コース① 秋葉原(徒歩0分)</h3>
+    <ul class="rail">
+      <li class="walkseg"><span class="stname">ホテル → 中央通り</span><div class="stbody">ホテルは電気街の北端・末広町交差点そば。<b>中央通りを南(駅方向)へ下る</b>だけで電気街・アニメショップを総なめ。迷子リスクゼロの安心コース。</div></li>
+      <li><span class="stname">秋葉原散策 🎮</span><div class="stbody">疲れたらいつでもホテルに帰れるのが最大の強み。</div></li>
+    </ul>
+
+    <h3 class="leg" style="--legcolor:var(--line-yamanote)">🐼 コース② 上野(2駅・約4分)</h3>
+    <ul class="rail">
+      <li style="--lc:var(--line-yamanote)"><span class="stname">秋葉原 → 上野</span><div class="stbody"><span class="exit">電気街口</span>から入場 → <span class="pill" style="background:var(--line-yamanote)">山手線 内回り</span><b>(上野・田端方面)</b>で2駅。</div></li>
+      <li><span class="stname">上野駅で出口を使い分け</span><div class="stbody"><b>アメ横</b>なら<span class="exit">不忍口</span>(出た目の前がアメ横入口)。<b>動物園・博物館</b>なら<span class="exit">公園口</span>(出た正面が上野公園)。</div></li>
+    </ul>
+
+    <h3 class="leg" style="--legcolor:var(--d3)">🛍 コース③ 池袋(約20分)</h3>
+    <ul class="rail">
+      <li style="--lc:var(--line-yamanote)"><span class="stname">秋葉原 → 池袋</span><div class="stbody"><span class="pill" style="background:var(--line-yamanote)">山手線 内回り</span><b>(上野・田端方面)</b>で約20分。<span class="caution">注意</span>「外回り」は逆方向です!</div></li>
+      <li><span class="stname">池袋駅 → サンシャイン方面</span><div class="stbody">中央改札 → <b>「東口」の案内に従い直進</b> → 突き当たり左で<span class="exit">35番出口</span>。行き方の詳細は下のDay4と同じ。<b>明日のちいかわパークの下見にもなって一石二鳥</b>。ロッカーの場所も見ておくと当日ラクです。</div></li>
+    </ul>
+    <p style="font-size:.8rem;color:#5b6b80">🌙 夜はホテル徒歩1分の銀座線「末広町駅」も便利(上野広小路まで2駅)。</p>
+  </section>
+
+  <!-- ============ DAY 4 ============ -->
+  <section class="day" id="day4">
+    <div class="dayhead">
+      <div class="daybadge" style="background:var(--d4)">Day<br>4<small>7/12 日</small></div>
+      <div><h2>ちいかわパーク → 帰阪</h2><div class="sub">最終日。「11時出発」「内回り」「地下1階」の3つを覚えれば勝ち。</div></div>
+    </div>
+
+    <h3 class="leg" style="--legcolor:var(--d4)">🧸 行き:秋葉原 → ちいかわパーク</h3>
+    <ul class="rail">
+      <li style="--lc:var(--line-yamanote)">
+        <span class="stname">秋葉原駅<span class="sttime">11:00発</span></span>
+        <div class="stbody">チェックアウト後、<span class="exit">電気街口</span>から入場 → <span class="pill" style="background:var(--line-yamanote)">山手線 内回り</span><b>(上野・田端方面)</b>へ。<span class="caution">最重要</span>「外回り」は逆方向!内回りで<b>約20分</b>、11:20頃に池袋着。<br>⏰ <b>入場枠は12:00〜12:20の20分だけ</b>なので、この電車だけは遅らせないこと。</div>
+      </li>
+      <li style="--lc:var(--line-walk)">
+        <span class="stname">池袋駅 → 35番出口<span class="sttime">11:25頃</span></span>
+        <div class="stbody">JR<b>中央改札</b>を出る → 黄色い<b>「東口」の案内表示</b>に従い地下通路を直進 → <b>突き当たりを左</b>で<span class="exit">35番出口</span>。<br>🧳 <b>コインロッカー</b>は35番出口への通路周辺と東口地下に多数。日曜は大型から埋まるので、なければサンシャインシティ館内のロッカーへ(空き多め)。<b>前日にホテルから宅配便で送るのが最強</b>です。</div>
+      </li>
+      <li class="walkseg">
+        <span class="stname">サンシャイン60通りを直進<span class="sttime">徒歩8〜10分</span></span>
+        <div class="stbody">35番出口から地上へ。映画館やドラッグストアが並ぶ<b>賑やかな通りをひたすらまっすぐ</b>。突き当たりの大きな横断歩道を渡ればサンシャインシティ。ほぼ一本道です。</div>
+      </li>
+      <li style="--lc:var(--d4)">
+        <span class="stname">アネックス棟へ<span class="sttime">11:50までにB1F入口へ!</span></span>
+        <div class="stbody">ちいかわパークは本館ではなく<b>「アネックス」棟</b>(道路を挟んで東側の別棟)。<span class="caution">注意</span>地上側は出口専用。<b>ニトリ横の「サンシャインシティ地下道入口」エスカレーターで地下へ</b>下り、地下通路の先が<b>B1Fの入場口</b>。チケットQRと<b>本人確認書類(免許証など)</b>を提示できるように。</div>
+      </li>
+      <li><span class="stname">ちいかわパーク 🎉<span class="sttime">12:00〜12:20の間に入場</span></span><div class="stbody">B1F体験エリア→1Fショップの一方通行。<b>1Fに上がると戻れない</b>ので、B1Fは心ゆくまで。所要は90〜120分が目安 → 14時すぎに出れば新幹線に余裕たっぷり。</div></li>
+    </ul>
+
+    <div class="strategy">
+      <h4>🧸 ちいかわパーク攻略メモ</h4>
+      <ul>
+        <li><b>入場は12:00〜12:20の20分間のみ。</b>遅れると入場できません。11:50にはB1F入口前に到着を。</li>
+        <li><b>完全キャッシュレス(現金NG)。</b>クレジットカードか交通系IC(ICOCA OK)のみ。グッズをたくさん買う予定なら<b>クレカ持参が安心</b>。</li>
+        <li><b>B1F(体験・展示)→1Fショップの一方通行で、1Fから戻れません。</b>写真・体験はB1Fで撮り切り、遊び切ってから上へ。</li>
+        <li>グッズは<b>人気商品に個数制限</b>あり。混雑日はショップ入店が整理券制になることも。<b>狙いものは売場に着いたら最初に確保</b>。</li>
+        <li>日曜は混みやすい日。展示の行列は<b>入場直後より30分ほど経ってから</b>のほうが流れがよくなる傾向。</li>
+        <li>ゲームコーナーの景品やフォトスポットも1F側にあり。<b>新幹線は17:00発なので15:00頃までは余裕</b>、あわてず楽しんで。</li>
+      </ul>
+    </div>
+
+    <h3 class="leg" style="--legcolor:var(--line-shinkansen)">🚄 帰り:池袋 → 中百舌鳥(20時半ゴール)</h3>
+    <ul class="rail">
+      <li style="--lc:var(--line-marunouchi)">
+        <span class="stname">池袋駅<span class="sttime">15:45発(ここ厳守!)</span></span>
+        <div class="stbody"><span class="caution">最重要</span>新幹線は<b>東京駅17:00発</b>。前の版の「16:30に池袋発」では間に合いません!<br>おすすめは<span class="pill" style="background:var(--line-marunouchi)">丸ノ内線</span>池袋始発「荻窪方面」:<b>東京駅まで直通約17分・始発なので座れます</b>。16:05頃に東京駅着。<br>JR派なら<span class="pill" style="background:var(--line-yamanote)">山手線 外回り</span><b>(田端・上野方面)</b>で約25分(15:40発→16:05着)。</div>
+      </li>
+      <li style="--lc:var(--line-shinkansen)">
+        <span class="stname">東京駅<span class="sttime">16:05着 → のぞみ199号 17:00発</span></span>
+        <div class="stbody"><b>「新幹線のりかえ口(八重洲側)」</b>へ(丸ノ内線からは「新幹線」の案内で徒歩7〜8分)。ICOCAタッチ+EXご利用票を忘れずに。<b>グリーン車9号車13番C・D席</b>、ホームの「9」乗車位置へ。日曜夕方は大混雑、<b>16:45にはホームに</b>。<div class="fun">お土産と駅弁タイムは40分確保済み。駅弁は改札内「駅弁屋 祭」へ。グリーン車でお弁当×富士山の夕景(17:45頃・右の窓)が旅のフィナーレ</div></div>
+      </li>
+      <li style="--lc:var(--line-midosuji)">
+        <span class="stname">新大阪駅<span class="sttime">19:30着</span></span>
+        <div class="stbody">新幹線を降りたら<b>「地下鉄・御堂筋線」の案内表示</b>へ。<span class="pill" style="background:var(--line-midosuji)">御堂筋線 なかもず行</span>に乗れば<b>終点がゴール</b>。寝過ごし不可能システム。約40分。</div>
+      </li>
+      <li><span class="stname">中百舌鳥駅 🏁<span class="sttime">20:25頃着</span></span><div class="stbody">おかえりなさい。3泊4日、おつかれさまでした!</div></li>
+    </ul>
+  </section>
+
+  <h2 class="secttl">🎒 旅がもっとラクになるプチ情報</h2>
+  <div class="tips">
+    <div class="tip" style="border-left-color:#e3350d"><span class="t">🔋 モバイルバッテリーは命綱</span>チケットは全部スマホのQR+ポケパークは整理券もアプリ。<b>電池切れ=チケット消滅級の事故</b>です。2人とも満充電+バッテリー1個持ちで。</div>
+    <div class="tip" style="border-left-color:#e07b39"><span class="t">🥵 7月の東京は猛暑</span>ポケパークは屋外中心。<b>帽子・飲み物・ハンディファン・汗ふきタオル</b>を。ドラえもん展とちいかわパークは屋内なので冷房対策の羽織りが1枚あると◎。</div>
+    <div class="tip" style="border-left-color:#7a5cc7"><span class="t">📦 帰りの荷物は宅配便</span>Day4の朝、<b>ホテルのフロントから自宅へ宅配便</b>(翌日〜翌々日着)を送れば、ちいかわパークも新幹線も手ぶら。お土産が増えても安心。</div>
+    <div class="tip" style="border-left-color:#2a9db5"><span class="t">💰 ICOCA残高は多めに</span>ちいかわパークは<b>現金が使えません</b>(クレカ・交通系ICのみ)。都内の券売機でも現金チャージできます。残高はチャージ機や改札のディスプレイで確認。</div>
+    <div class="tip" style="border-left-color:#0a5aa8"><span class="t">🍱 駅弁は「早め買い」が鉄則</span>東京駅の「駅弁屋 祭」(改札内)は夕方売り切れ続出。<b>16:20頃までに購入</b>を。新大阪の朝は改札内コンビニでも調達OK。</div>
+    <div class="tip" style="border-left-color:#7fb92a"><span class="t">🚻 トイレは「乗る前」文化</span>山手線・ゆりかもめにトイレはありません。駅で済ませてから乗るのが東京流。新幹線はもちろん車内トイレあり(13号車なら前後の奇数車両側)。</div>
+    <div class="tip" style="border-left-color:#f2b705"><span class="t">☔ 雨の日プラン</span>ゴンドラは強風・雷で運休あり → 駅前の小田急バス「読01」が代打。ドラえもん展・ちいかわパークは屋内なので雨でもノーダメージ。折りたたみ傘は2本あると安心。</div>
+    <div class="tip" style="border-left-color:#f2789f"><span class="t">📸 写真の裏ワザ</span>スマホの連写&動画からの切り出しが混雑地帯では最強。ちいかわパークはB1Fで撮り切る(戻れない!)、ポケパークは明るい前半に撮るのがコツ。</div>
+  </div>
+
+  <div class="announce">
+    <h2>車内アナウンス:迷子防止の3か条</h2>
+    <ol>
+      <li><b>降りる前に「出口名」を思い出す。</b>このガイドの黄色い出口サイン(電気街口・汐留口・1A・35番)だけ押さえればOK。</li>
+      <li><b>山手線は「方面」で確認。</b>内回り/外回りより、電光掲示板の<b>次の停車駅・方面表示</b>(上野方面か、東京・品川方面か)を見るのが確実。</li>
+      <li><b>迷ったら立ち止まって頭上の標識を探す。</b>東京の駅は必ず標識でつながっています。改札を出る前ならやり直しがききます。</li>
+    </ol>
+  </div>
+
+</div>
+<footer>東京旅行 のりかえナビ|2026.7.4 予約内容にあわせて全面改訂|電車の時刻は目安です。前日にYahoo!乗換案内で最終確認を🚃<br>ポケパークの営業時間・整理券ルールは変わることがあります。出発前に公式サイト/アプリでもう一度確認を。</footer>
+
+<script>
+(function(){
+  const stations = document.querySelectorAll('.rail li');
+  const total = stations.length;
+  document.getElementById('ptotal').textContent = total;
+  const fill = document.getElementById('pfill');
+  const doneEl = document.getElementById('pdone');
+  function update(){
+    const d = document.querySelectorAll('.rail li.done').length;
+    doneEl.textContent = d;
+    fill.style.width = (d/total*100) + '%';
+  }
+  stations.forEach(li=>{
+    li.setAttribute('role','button');
+    li.setAttribute('tabindex','0');
+    li.setAttribute('aria-label','タップでクリア済みにする');
+    li.addEventListener('click',()=>{ li.classList.toggle('done'); update(); });
+    li.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); li.classList.toggle('done'); update(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
